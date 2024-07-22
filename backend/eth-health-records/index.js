@@ -1,6 +1,7 @@
 import Web3 from "web3";
 import express from "express";
 import bodyParser from "body-parser";
+import cors from 'cors';  // Import the cors package
 
 const app = express();
 const port = 3000;
@@ -8,6 +9,8 @@ const port = 3000;
 // Middleware to parse JSON request bodies
 app.use(bodyParser.json());
 
+// Middleware to enable CORS
+app.use(cors());  // This allows all origins
 // Web3 and contract setup
 const web3 = new Web3(new Web3.providers.HttpProvider("http://127.0.0.1:7545/"));
 const contractAddress = "0xCd59e83c006eDEfF45c46c4c12478029cfCc4421";
