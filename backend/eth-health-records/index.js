@@ -13,11 +13,12 @@ app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-// Route to handle POST requests
-app.post("/api/data", (req, res) => {
+app.post("/book-appointment", (req, res) => {
   const data = req.body;
-  res.status(201).json({
-    message: "Data received successfully",
+  console.log(data);
+
+  res.status(200).json({
+    message: "Appointment Created Successfully",
     data: data,
   });
 });
