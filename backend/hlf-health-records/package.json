@@ -1,0 +1,17 @@
+{
+  "name": "hlf-health-records",
+  "version": "1.0.0",
+  "description": "Group 4 term project",
+  "engines": {
+        "node": ">=12",
+        "npm": ">=5"
+    },
+    "engineStrict": true,
+    "author": "Christian Gang Liu",
+    "dependencies": {
+        "fabric-ca-client": "2.2.2",
+        "fabric-network": "2.2.2",
+        "jquery": "^3.6.0",
+        "url": "^0.11.0"
+    }
+}
