@@ -131,35 +131,21 @@ async function getActorConnection() {
 	return networkConnections['nonPrivateData']
 }
 
-async function createAsset604(id, value) {
-	console.log('\n--> Evaluate Transaction: createAsset604, function returns "true" if an asset with given assetID exist');
+async function createHealthRecord604(id, value) {
+	console.log('\n--> Evaluate Transaction: createHealthRecord604, function returns "true" if the health record for given patient exist');
 	let contract = await getActorConnection()
 	let result = '';
 	try {
-		await contract.submitTransaction('createMyAsset604', id, value);
-		result = "Roshni Joshi B00952604: asset " + id + " was successfully created!";
+		await contract.submitTransaction('createHealthRecord604', id, value);
+		result = "Health record for " + id + " was successfully created!";
 	}
 	catch (e) {
 		result = e.message;
 	}
-	console.log(`*** B00952604 Result: ${result}`);
+	console.log(`*** Health Record Result: ${result}`);
 	return result;
 }
 
-async function updateAsset604(id, value) {
-	console.log('\n--> Evaluate Transaction: updateMyAsset, function returns "true" if an asset with given assetID exist');
-	let contract = await getActorConnection()
-	let result = '';
-	try {
-		await contract.submitTransaction('updateMyAsset604', id, value);
-		result = "Roshni Joshi B00952604: asset " + id + " was successfully updated!";
-	}
-	catch (e) {
-		result = e.message;
-	}
-	console.log(`*** B00952604 Result: ${result}`);
-	return result;
-}
 
 async function readAsset604(id) {
 	console.log('\n--> Evaluate Transaction: readAsset604, function returns "asset1" attributes');
@@ -167,21 +153,6 @@ async function readAsset604(id) {
 	let result = '';
 	try {
 		result = await contract.evaluateTransaction('readMyAsset604', id);
-	}
-	catch (e) {
-		result = e.message;
-	}
-	console.log(`*** B00952604 Result: ${result}`);
-	return result;
-}
-
-async function deleteAsset604(id) {
-	console.log('\n--> Evaluate Transaction: deleteAsset604, function returns "true" if an asset with given assetID exist');
-	let contract = await getActorConnection()
-	let result = '';
-	try {
-		await contract.submitTransaction('deleteMyAsset604', id);
-		result = "Roshni Joshi B00952604: asset " + id + " was successfully deleted!";
 	}
 	catch (e) {
 		result = e.message;
@@ -208,23 +179,10 @@ const requestListener = async function (req, res) {
 		result = await readAsset604(txid)
 		res.writeHead(200);
 		res.end(result);
-	} else if (req.url.startsWith("/update")) {
-		newstate = queryObject.newstate
-		txid = queryObject.txid
-		result = await updateAsset604(txid, newstate)
-		res.writeHead(200);
-		res.end(result);
-
-	} else if (req.url.startsWith("/create")) {
-		newstate = queryObject.newstate
-		txid = queryObject.txid
-		result = await createAsset604(txid, newstate)
-		res.writeHead(200);
-		res.end(result);
-
-	} else if (req.url.startsWith("/delete")) {
-		txid = queryObject.txid
-		result = await deleteAsset604(txid)
+	}  else if (req.url.startsWith("/create")) {
+		patient = queryObject.patient
+		record = queryObject.record
+		result = await createHealthRecord604(patient, record)
 		res.writeHead(200);
 		res.end(result);
 
