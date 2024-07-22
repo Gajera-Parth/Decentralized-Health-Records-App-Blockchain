@@ -136,7 +136,7 @@ async function createHealthRecord604(id, value) {
 	let contract = await getActorConnection()
 	let result = '';
 	try {
-		await contract.submitTransaction('createHealthRecord604', id, value);
+		await contract.submitTransaction('createHealthRecord604', id, encryptHealthRecord604(value));
 		result = "Health record for " + id + " was successfully created!";
 	}
 	catch (e) {
@@ -161,7 +161,25 @@ async function readAsset604(id) {
 	return result;
 }
 
+const crypto = require('crypto');
+const algorithm = 'aes-256-ctr';
+const secretKey = 'vOVH6sdmpNWjRRIqCc7rdxs01lwHzfr3';
 
+async function encryptHealthRecord604(record) {
+	const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv(algorithm, secretKey, iv);
+  const encrypted = Buffer.concat([cipher.update(record), cipher.final()]);
+	const result = `${iv.toString('hex')}:${encrypted.toString('hex')}`;
+	console.log("Encrypted Record: " + result)
+  return result;
+}
+
+function decryptHealthRecord604(hash) {
+	const [iv, content] = hash.split(':');
+  const decipher = crypto.createDecipheriv(algorithm, secretKey, Buffer.from(iv, 'hex'));
+  const decrypted = Buffer.concat([decipher.update(Buffer.from(content, 'hex')), decipher.final()]);
+  return decrypted.toString();
+}
 
 const requestListener = async function (req, res) {
 
