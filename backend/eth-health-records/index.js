@@ -13,58 +13,8 @@ app.use(bodyParser.json());
 app.use(cors());  // This allows all origins
 // Web3 and contract setup
 const web3 = new Web3(new Web3.providers.HttpProvider("http://127.0.0.1:7545/"));
-const contractAddress = "0xCd59e83c006eDEfF45c46c4c12478029cfCc4421";
+const contractAddress = "0x30f6E7509531267a5FDd15a221778B94a493d550";
 const abi = [
-	{
-		"anonymous": false,
-		"inputs": [
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "doctor",
-				"type": "string"
-			},
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "id",
-				"type": "string"
-			},
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "name",
-				"type": "string"
-			},
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "time",
-				"type": "string"
-			}
-		],
-		"name": "AppointmentAdded",
-		"type": "event"
-	},
-	{
-		"anonymous": false,
-		"inputs": [
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "name",
-				"type": "string"
-			},
-			{
-				"indexed": false,
-				"internalType": "string",
-				"name": "specialization",
-				"type": "string"
-			}
-		],
-		"name": "DoctorAdded",
-		"type": "event"
-	},
 	{
 		"inputs": [
 			{
@@ -125,6 +75,56 @@ const abi = [
 		"outputs": [],
 		"stateMutability": "nonpayable",
 		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "doctor",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "id",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "time",
+				"type": "string"
+			}
+		],
+		"name": "AppointmentAdded",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "specialization",
+				"type": "string"
+			}
+		],
+		"name": "DoctorAdded",
+		"type": "event"
 	},
 	{
 		"inputs": [
