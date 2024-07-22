@@ -46,4 +46,8 @@ contract AppointmentManager {
         emit AppointmentAdded(_doctor, _id, _name, _time);
     }
 
+    function getAppointmentsByDoctor(string memory _doctor) public view returns (Appointment[] memory) {
+        return doctorAppointments[_doctor];
+    }
+
 }

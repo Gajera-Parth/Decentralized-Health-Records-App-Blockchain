@@ -8,129 +8,128 @@ const port = 3000;
 // Middleware to parse JSON request bodies
 app.use(bodyParser.json());
 
+// Web3 and contract setup
+const web3 = new Web3(new Web3.providers.HttpProvider("http://127.0.0.1:7545/"));
+const contractAddress = "0xAAB5F700AC4d3584C6008B86002122aF2E44D48e";
+const abi = [
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_id", "type": "string" },
+      { "internalType": "string", "name": "_name", "type": "string" },
+      { "internalType": "string", "name": "_email", "type": "string" },
+      { "internalType": "string", "name": "_phone", "type": "string" },
+      { "internalType": "string", "name": "_time", "type": "string" },
+      { "internalType": "string", "name": "_doctor", "type": "string" },
+      { "internalType": "string", "name": "_reason", "type": "string" }
+    ],
+    "name": "addAppointment",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      { "indexed": false, "internalType": "string", "name": "doctor", "type": "string" },
+      { "indexed": false, "internalType": "string", "name": "id", "type": "string" },
+      { "indexed": false, "internalType": "string", "name": "name", "type": "string" },
+      { "indexed": false, "internalType": "string", "name": "time", "type": "string" }
+    ],
+    "name": "AppointmentAdded",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      { "internalType": "string", "name": "_doctor", "type": "string" }
+    ],
+    "name": "getAppointmentsByDoctor",
+    "outputs": [
+      {
+        "components": [
+          { "internalType": "string", "name": "id", "type": "string" },
+          { "internalType": "string", "name": "name", "type": "string" },
+          { "internalType": "string", "name": "email", "type": "string" },
+          { "internalType": "string", "name": "phone", "type": "string" },
+          { "internalType": "string", "name": "time", "type": "string" },
+          { "internalType": "string", "name": "doctor", "type": "string" },
+          { "internalType": "string", "name": "reason", "type": "string" }
+        ],
+        "internalType": "struct AppointmentManager.Appointment[]",
+        "name": "",
+        "type": "tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  }
+];
+
+let defaultAccount;
+
+const initWeb3 = async () => {
+  const accounts = await web3.eth.getAccounts();
+  defaultAccount = accounts[0];
+  web3.eth.defaultAccount = defaultAccount;
+  console.log(`Default account set to ${defaultAccount}`);
+};
+
+const myContract = new web3.eth.Contract(abi, contractAddress, {
+  from: web3.eth.defaultAccount,
+});
+
+initWeb3();
+
 // Route to handle GET requests
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
 
-app.post("/book-appointment", (req, res) => {
+// Route to handle booking an appointment
+app.post("/book-appointment", async (req, res) => {
   const data = req.body;
-  console.log(data);
+  const { id, name, email, phone, time, doctor, reason } = data;
 
-  res.status(200).json({
-    message: "Appointment Created Successfully",
-    data: data,
-  });
+  try {
+    await myContract.methods
+      .addAppointment(id, name, email, phone, time, doctor, reason)
+      .send({ from: defaultAccount, gas: 5000000 }); // Specify a higher gas limit
+
+    res.status(200).json({
+      message: "Appointment Created Successfully",
+      data: data,
+    });
+  } catch (error) {
+    console.error("Error booking appointment:", error);
+    res.status(500).json({
+      message: "Error booking appointment",
+      error: error.toString(),
+    });
+  }
+});
+
+// Route to get appointments by doctor
+app.get("/appointments/:doctor", async (req, res) => {
+  const doctor = req.params.doctor;
+
+  try {
+    const appointments = await myContract.methods
+      .getAppointmentsByDoctor(doctor)
+      .call();
+
+    res.status(200).json({
+      message: "Appointments retrieved successfully",
+      data: appointments,
+    });
+  } catch (error) {
+    console.error("Error retrieving appointments:", error);
+    res.status(500).json({
+      message: "Error retrieving appointments",
+      error: error.toString(),
+    });
+  }
 });
 
 // Start the server
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}/`);
 });
-
-let abi = [
-  {
-    inputs: [
-      {
-        internalType: "string",
-        name: "record",
-        type: "string",
-      },
-      {
-        internalType: "bytes32",
-        name: "hashValue",
-        type: "bytes32",
-      },
-    ],
-    name: "store",
-    outputs: [],
-    stateMutability: "nonpayable",
-    type: "function",
-  },
-  {
-    inputs: [],
-    name: "retrieve",
-    outputs: [
-      {
-        internalType: "string",
-        name: "",
-        type: "string",
-      },
-      {
-        internalType: "bytes32",
-        name: "",
-        type: "bytes32",
-      },
-      {
-        internalType: "bool",
-        name: "",
-        type: "bool",
-      },
-    ],
-    stateMutability: "view",
-    type: "function",
-  },
-];
-
-let contractAddress = "0x64A793151cBD1844Bdb95B494F92eD7eB1a69097";
-
-var storeHashOnGanache = async function () {
-  var web3 = new Web3(
-    new Web3.providers.HttpProvider("http://127.0.0.1:7545/")
-  );
-  const accounts = await web3.eth.getAccounts();
-  web3.eth.defaultAccount = accounts[0];
-  console.log(web3.eth.defaultAccount);
-
-  var myContract = new web3.eth.Contract(abi, contractAddress, {
-    from: web3.eth.defaultAccount,
-  });
-  console.log(myContract);
-  let content = "This is the content of a file.";
-  let hash = web3.utils.keccak256(content);
-
-  myContract.methods
-    .store(content, hash)
-    .send({ from: web3.eth.defaultAccount })
-    .then(function (receivedHash) {
-      console.log("hash received:", JSON.stringify(receivedHash));
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-};
-
-var retrieveHashFromGanache = async function () {
-  var web3 = new Web3(
-    new Web3.providers.HttpProvider("http://127.0.0.1:7545/")
-  );
-  const accounts = await web3.eth.getAccounts();
-  web3.eth.defaultAccount = accounts[0];
-  console.log(web3.eth.defaultAccount);
-
-  var myContract = new web3.eth.Contract(abi, contractAddress, {
-    from: web3.eth.defaultAccount,
-  });
-
-  console.log(myContract);
-
-  myContract.methods
-    .retrieve()
-    .call({ from: web3.eth.defaultAccount })
-    .then(function (receivedData) {
-      console.log("receivedData:", JSON.stringify(receivedData));
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-};
-
-// storeHashOnGanache()
-//   .then(() => {
-//     setTimeout(function () {
-//       retrieveHashFromGanache();
-//     }, 1500);
-//   })
-//   .catch((msg) => {
-//     console.log(msg);
-//   });
