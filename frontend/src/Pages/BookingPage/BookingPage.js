@@ -30,18 +30,20 @@ const BookingPage = () => {
   });
 
   useEffect(() => {
-    // Dummy doctor data
-    const dummyDoctors = [
-      { id: '1', name: 'Dr. John Smith' },
-      { id: '2', name: 'Dr. Emily Johnson' },
-      { id: '3', name: 'Dr. Michael Brown' },
-    ];
+    const fetchDoctors = async () => {
+      try {
+        const response = await axios.get('http://localhost:3000/getAllDoctors');
+        const fetchedDoctors = response.data;
+        setDoctors(fetchedDoctors);
+        setLoading(false);
+      } catch (error) {
+        console.error('Error fetching doctors:', error);
+        toast.error('Error fetching doctors. Please try again.');
+        setLoading(false);
+      }
+    };
 
-    // Simulate an API call with a delay
-    setTimeout(() => {
-      setDoctors(dummyDoctors);
-      setLoading(false);
-    }, 500); // Simulate a 500ms delay
+    fetchDoctors();
   }, []);
 
   const handleChange = (e) => {
@@ -60,7 +62,7 @@ const BookingPage = () => {
     const utcTimestamp = combinedDateTime.toISOString();
 
     // Find the selected doctor's name
-    const selectedDoctorName = doctors.find((doctor) => doctor.id === formData.doctor)?.name || '';
+    const selectedDoctorName = doctors.find((doctor) => doctor.name === formData.doctor)?.name || '';
 
     const payload = {
       id: uuidv4(), // Generate a unique ID
@@ -175,8 +177,8 @@ const BookingPage = () => {
                   Select a doctor
                 </MenuItem>
                 {doctors.map((doctor) => (
-                  <MenuItem key={doctor.id} value={doctor.id}>
-                    {doctor.name}
+                  <MenuItem key={doctor.name} value={doctor.name}>
+                    {doctor.name} - {doctor.specialization}
                   </MenuItem>
                 ))}
               </Select>

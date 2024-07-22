@@ -13,58 +13,261 @@ app.use(bodyParser.json());
 app.use(cors());  // This allows all origins
 // Web3 and contract setup
 const web3 = new Web3(new Web3.providers.HttpProvider("http://127.0.0.1:7545/"));
-const contractAddress = "0xAAB5F700AC4d3584C6008B86002122aF2E44D48e";
+const contractAddress = "0x30f6E7509531267a5FDd15a221778B94a493d550";
 const abi = [
-  {
-    "inputs": [
-      { "internalType": "string", "name": "_id", "type": "string" },
-      { "internalType": "string", "name": "_name", "type": "string" },
-      { "internalType": "string", "name": "_email", "type": "string" },
-      { "internalType": "string", "name": "_phone", "type": "string" },
-      { "internalType": "string", "name": "_time", "type": "string" },
-      { "internalType": "string", "name": "_doctor", "type": "string" },
-      { "internalType": "string", "name": "_reason", "type": "string" }
-    ],
-    "name": "addAppointment",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      { "indexed": false, "internalType": "string", "name": "doctor", "type": "string" },
-      { "indexed": false, "internalType": "string", "name": "id", "type": "string" },
-      { "indexed": false, "internalType": "string", "name": "name", "type": "string" },
-      { "indexed": false, "internalType": "string", "name": "time", "type": "string" }
-    ],
-    "name": "AppointmentAdded",
-    "type": "event"
-  },
-  {
-    "inputs": [
-      { "internalType": "string", "name": "_doctor", "type": "string" }
-    ],
-    "name": "getAppointmentsByDoctor",
-    "outputs": [
-      {
-        "components": [
-          { "internalType": "string", "name": "id", "type": "string" },
-          { "internalType": "string", "name": "name", "type": "string" },
-          { "internalType": "string", "name": "email", "type": "string" },
-          { "internalType": "string", "name": "phone", "type": "string" },
-          { "internalType": "string", "name": "time", "type": "string" },
-          { "internalType": "string", "name": "doctor", "type": "string" },
-          { "internalType": "string", "name": "reason", "type": "string" }
-        ],
-        "internalType": "struct AppointmentManager.Appointment[]",
-        "name": "",
-        "type": "tuple[]"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  }
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_id",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_name",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_email",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_phone",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_time",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_doctor",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_reason",
+				"type": "string"
+			}
+		],
+		"name": "addAppointment",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_name",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "_specialization",
+				"type": "string"
+			}
+		],
+		"name": "addDoctor",
+		"outputs": [],
+		"stateMutability": "nonpayable",
+		"type": "function"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "doctor",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "id",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "time",
+				"type": "string"
+			}
+		],
+		"name": "AppointmentAdded",
+		"type": "event"
+	},
+	{
+		"anonymous": false,
+		"inputs": [
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"indexed": false,
+				"internalType": "string",
+				"name": "specialization",
+				"type": "string"
+			}
+		],
+		"name": "DoctorAdded",
+		"type": "event"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"name": "doctors",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "specialization",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAllDoctorNames",
+		"outputs": [
+			{
+				"internalType": "string[]",
+				"name": "",
+				"type": "string[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "getAllDoctors",
+		"outputs": [
+			{
+				"components": [
+					{
+						"internalType": "string",
+						"name": "name",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "specialization",
+						"type": "string"
+					}
+				],
+				"internalType": "struct AppointmentManager.Doctor[]",
+				"name": "",
+				"type": "tuple[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_doctor",
+				"type": "string"
+			}
+		],
+		"name": "getAppointmentsByDoctor",
+		"outputs": [
+			{
+				"components": [
+					{
+						"internalType": "string",
+						"name": "id",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "name",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "email",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "phone",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "time",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "doctor",
+						"type": "string"
+					},
+					{
+						"internalType": "string",
+						"name": "reason",
+						"type": "string"
+					}
+				],
+				"internalType": "struct AppointmentManager.Appointment[]",
+				"name": "",
+				"type": "tuple[]"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_name",
+				"type": "string"
+			}
+		],
+		"name": "getDoctorDetails",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "name",
+				"type": "string"
+			},
+			{
+				"internalType": "string",
+				"name": "specialization",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
 ];
 
 let defaultAccount;
@@ -86,6 +289,42 @@ initWeb3();
 app.get("/", (req, res) => {
   res.send("Hello, World!");
 });
+
+
+app.post('/addDoctor', async (req, res) => {
+  const { name, specialization } = req.body;
+
+  try {
+      // Placeholder for transaction details
+      const tx = myContract.methods
+      .addDoctor(name, specialization)
+      .send({ from: defaultAccount, gas: 5000000 });
+      
+      // Note: Use a method to sign and send transaction in real applications
+      // This example assumes transaction is handled by frontend or a service
+
+      res.json({
+          status: 'Doctor added successfully',
+          // transactionHash: receipt.transactionHash // placeholder
+      });
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: error.message });
+  }
+});
+
+
+// API to get details of all doctors
+app.get('/getAllDoctors', async (req, res) => {
+  try {
+      const doctors = await myContract.methods.getAllDoctors().call();
+      res.json(doctors);
+  } catch (error) {
+      console.error(error);
+      res.status(500).json({ error: error.message });
+  }
+});
+
 
 // Route to handle booking an appointment
 app.post("/book-appointment", async (req, res) => {
