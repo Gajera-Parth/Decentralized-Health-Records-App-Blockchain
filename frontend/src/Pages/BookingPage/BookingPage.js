@@ -12,6 +12,9 @@ import {
   CircularProgress,
   Grid,
 } from '@mui/material';
+import { v4 as uuidv4 } from 'uuid';
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const BookingPage = () => {
   const [doctors, setDoctors] = useState([]);
@@ -27,18 +30,18 @@ const BookingPage = () => {
   });
 
   useEffect(() => {
-    const fetchDoctors = async () => {
-      try {
-        const response = await axios.get('https://api.example.com/doctors'); // Replace with your API endpoint
-        setDoctors(response.data);
-      } catch (error) {
-        console.error('Error fetching doctors:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
+    // Dummy doctor data
+    const dummyDoctors = [
+      { id: '1', name: 'Dr. John Smith' },
+      { id: '2', name: 'Dr. Emily Johnson' },
+      { id: '3', name: 'Dr. Michael Brown' },
+    ];
 
-    fetchDoctors();
+    // Simulate an API call with a delay
+    setTimeout(() => {
+      setDoctors(dummyDoctors);
+      setLoading(false);
+    }, 500); // Simulate a 500ms delay
   }, []);
 
   const handleChange = (e) => {
@@ -56,14 +59,23 @@ const BookingPage = () => {
     const combinedDateTime = new Date(`${formData.date}T${formData.time}:00Z`);
     const utcTimestamp = combinedDateTime.toISOString();
 
+    // Find the selected doctor's name
+    const selectedDoctorName = doctors.find((doctor) => doctor.id === formData.doctor)?.name || '';
+
     const payload = {
-      ...formData,
+      id: uuidv4(), // Generate a unique ID
       time: utcTimestamp,
+      doctor: selectedDoctorName, // Pass doctor's name instead of ID
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      reason: formData.reason,
     };
 
     try {
-      const response = await axios.post('https://api.example.com/appointments', payload); // Replace with your API endpoint
+      const response = await axios.post('http://localhost:3000/book-appointment', payload); // Replace with your API endpoint
       console.log('Appointment booked successfully:', response.data);
+      toast.success(`Appointment booked successfully! Reference Number: ${payload.id}`);
       // Clear the form
       setFormData({
         name: '',
@@ -76,6 +88,7 @@ const BookingPage = () => {
       });
     } catch (error) {
       console.error('Error booking appointment:', error);
+      toast.error('Error creating the appointment record. Please try again.');
     }
   };
 
@@ -187,6 +200,7 @@ const BookingPage = () => {
           </Grid>
         </Grid>
       </form>
+      <ToastContainer />
     </Container>
   );
 };
