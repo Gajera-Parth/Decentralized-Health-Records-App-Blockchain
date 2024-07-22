@@ -15,12 +15,14 @@ import {
   Paper,
   Grid,
 } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 const AppointmentsPage = () => {
   const [doctorName, setDoctorName] = useState('');
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const navigate = useNavigate(); // Hook to programmatically navigate
 
   const handleFetchAppointments = async () => {
     setLoading(true);
@@ -40,6 +42,13 @@ const AppointmentsPage = () => {
     }
   };
 
+  const handlePrescribeClick = (patientName) => {
+    navigate(`/prescribe/${encodeURIComponent(patientName)}`);
+  };
+  const handleViewRecordClick = (patientName) => {
+    navigate(`/view-record/${encodeURIComponent(patientName)}`);
+  };
+  
   return (
     <Container maxWidth="md">
       <Typography variant="h4" component="h1" gutterBottom>
@@ -78,6 +87,7 @@ const AppointmentsPage = () => {
                 <TableCell>Phone</TableCell>
                 <TableCell>Time</TableCell>
                 <TableCell>Reason</TableCell>
+                <TableCell>Actions</TableCell> {/* New column for actions */}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -88,6 +98,24 @@ const AppointmentsPage = () => {
                   <TableCell>{appointment.phone}</TableCell>
                   <TableCell>{new Date(appointment.time).toLocaleString()}</TableCell>
                   <TableCell>{appointment.reason}</TableCell>
+                  <TableCell>
+                    <Button
+                      variant="contained"
+                      color="secondary"
+                      onClick={() => handlePrescribeClick(appointment.name)}
+                    >
+                      Prescribe
+                    </Button>
+                  </TableCell>
+                  <TableCell>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      onClick={() => handleViewRecordClick(appointment.name)}
+                    >
+                      View Record
+                    </Button>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
